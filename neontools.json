@@ -1,0 +1,19 @@
+{
+  "$schema": "https://github.com/ArshiaJahan/NeonTools/schemas/neontools-plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "neontasks",
+  "name": "NEONTASKS",
+  "tagline": "Neon task manager: processes, where each one came from, performance, startup, services, ports and alerts",
+  "version": "1.0.0",
+  "repo": "ArshiaJahan/NeonTasks",
+  "icon": "art/icon_256.png",
+  "kind": "window",
+  "background": true,
+  "launch": {
+    "windows": { "asset": "NEONTASKS_{version}_x64-setup.exe", "installer": "nsis", "exe": "neontasks.exe" },
+    "macos": { "asset": "NEONTASKS_{version}_aarch64.dmg", "installer": "dmg", "app": "NEONTASKS.app" }
+  },
+  "integrates": ["neonworkspace"],
+  "permissions": ["processes:control", "services:control", "startup:edit", "notifications", "data:local"],
+  "license": "GPL-3.0-or-later"
+}

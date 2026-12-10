@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEONTASKS</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="tasks.css" />
+  <script type="module" src="tasks.js" defer></script>
+</head>
+<body>
+  <div class="frame panel textured brackets">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <img src="assets/icon_128.png" class="logo" alt="" data-tauri-drag-region onerror="this.style.display='none'" />
+        <div class="wordmark" data-tauri-drag-region>NEON<span>TASKS</span></div>
+        <span class="tag" data-tauri-drag-region>PROCESSES</span>
+      </div>
+      <div class="title-mid" data-tauri-drag-region>
+        <input id="search" class="search" placeholder="Search name, PID, path, publisher, workspace…  (Ctrl+F)" spellcheck="false" />
+      </div>
+      <div class="title-actions">
+        <span id="admin-chip" class="chip k-amber hidden" title="Running with administrator rights">ADMIN</span>
+        <button id="admin-btn" class="btn pad hidden" title="Restart NEONTASKS with administrator rights to control system processes and services">⛨ Run as admin</button>
+        <button id="settings-btn" class="btn pad">⚙ Settings</button>
+        <div class="win-btns">
+          <button id="w-min" class="x" title="Minimise">–</button>
+          <button id="w-max" class="x" title="Maximise">▢</button>
+          <button id="w-close" class="x close" title="Hide to tray (Ctrl+Alt+T brings it back)">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="meters" class="meters">
+      <div class="meter box" data-m="cpu"><div class="m-top"><span class="m-lbl">CPU</span><span class="m-val" id="m-cpu">–</span></div><div class="m-sub" id="m-cpu-sub"></div><canvas class="spark"></canvas></div>
+      <div class="meter box" data-m="mem"><div class="m-top"><span class="m-lbl">MEMORY</span><span class="m-val" id="m-mem">–</span></div><div class="m-sub" id="m-mem-sub"></div><canvas class="spark"></canvas></div>
+      <div class="meter box" data-m="gpu"><div class="m-top"><span class="m-lbl">GPU</span><span class="m-val" id="m-gpu">–</span></div><div class="m-sub" id="m-gpu-sub"></div><canvas class="spark"></canvas></div>
+      <div class="meter box" data-m="disk"><div class="m-top"><span class="m-lbl">DISK</span><span class="m-val" id="m-disk">–</span></div><div class="m-sub" id="m-disk-sub"></div><canvas class="spark"></canvas></div>
+      <div class="meter box" data-m="net"><div class="m-top"><span class="m-lbl">NETWORK</span><span class="m-val" id="m-net">–</span></div><div class="m-sub" id="m-net-sub"></div><canvas class="spark"></canvas></div>
+      <div class="meter box" data-m="sys"><div class="m-top"><span class="m-lbl">SYSTEM</span><span class="m-val" id="m-procs">–</span></div><div class="m-sub" id="m-sys-sub"></div><div class="m-mini" id="m-mini"></div></div>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="procs" class="on">Processes</button>
+      <button data-tab="perf">Performance</button>
+      <button data-tab="startup">Startup</button>
+      <button data-tab="services">Services</button>
+      <button data-tab="net">Network</button>
+      <button data-tab="alerts">Alerts <span id="alert-badge" class="badge hidden">0</span></button>
+    </nav>
+
+    <main class="views">
+      <!-- PROCESSES -->
+      <section id="v-procs" class="view">
+        <div class="ptool">
+          <div class="seg" id="viewmode"><button data-v="apps" title="One row per program, split into apps, background and system">Grouped</button><button data-v="tree" title="Parent / child process tree">Tree</button><button data-v="flat" title="Every process, one row each">List</button></div>
+          <div class="filters" id="filters">
+            <button data-f="all" class="on">All</button>
+            <button data-f="apps">Apps</button>
+            <button data-f="bg">Background</button>
+            <button data-f="win">System</button>
+            <button data-f="ws">Workspaces</button>
+            <button data-f="odd">Unusual</button>
+          </div>
+          <span id="pcount" class="dim small"></span>
+        </div>
+        <div class="split">
+          <div class="table box">
+            <div class="thead" id="thead">
+              <span data-k="name">Name</span><span data-k="pid" class="r">PID</span><span data-k="cpu" class="r">CPU</span><span data-k="mem" class="r">Memory</span><span data-k="disk" class="r">Disk</span><span data-k="gpu" class="r">GPU</span><span data-k="origin">Origin</span>
+            </div>
+            <div class="tbody" id="tbody" tabindex="0"></div>
+          </div>
+          <aside id="detail" class="detail box hidden"></aside>
+        </div>
+      </section>
+
+      <!-- PERFORMANCE -->
+      <section id="v-perf" class="view hidden">
+        <div class="perf">
+          <div class="chart box" data-c="cpu"><div class="c-head"><span class="c-title">CPU</span><span class="c-name" id="c-cpu-name"></span><span class="c-val" id="c-cpu-val"></span></div><canvas></canvas><div class="cores" id="cores"></div></div>
+          <div class="chart box" data-c="mem"><div class="c-head"><span class="c-title">MEMORY</span><span class="c-name" id="c-mem-name"></span><span class="c-val" id="c-mem-val"></span></div><canvas></canvas><div class="c-stats" id="c-mem-stats"></div></div>
+          <div class="chart box" data-c="gpu"><div class="c-head"><span class="c-title">GPU</span><span class="c-name" id="c-gpu-name"></span><span class="c-val" id="c-gpu-val"></span></div><canvas></canvas><div class="c-stats" id="c-gpu-stats"></div></div>
+          <div class="chart box" data-c="disk"><div class="c-head"><span class="c-title">DISK</span><span class="c-name">read <i class="lg cy"></i> write <i class="lg mg"></i></span><span class="c-val" id="c-disk-val"></span></div><canvas></canvas><div class="c-stats" id="c-disk-stats"></div></div>
+          <div class="chart box" data-c="net"><div class="c-head"><span class="c-title">NETWORK</span><span class="c-name">down <i class="lg cy"></i> up <i class="lg mg"></i></span><span class="c-val" id="c-net-val"></span></div><canvas></canvas><div class="c-stats" id="c-net-stats"></div></div>
+          <div class="chart box top" data-c="top"><div class="c-head"><span class="c-title">TOP RIGHT NOW</span></div><div id="toplist" class="toplist"></div></div>
+        </div>
+      </section>
+
+      <!-- STARTUP -->
+      <section id="v-startup" class="view hidden">
+        <div class="ptool"><span class="dim small">Programs that start when you sign in. Turning one off doesn't uninstall it.</span><span class="grow"></span><button id="startup-refresh" class="btn sm">⟳ Refresh</button></div>
+        <div class="table box"><div class="thead st"><span>Name</span><span>Publisher</span><span>Starts</span><span>From</span><span>Status</span></div><div class="tbody" id="startup-body"></div></div>
+      </section>
+
+      <!-- SERVICES -->
+      <section id="v-services" class="view hidden">
+        <div class="ptool">
+          <div class="seg" id="svc-filter"><button data-v="running" class="on">Running</button><button data-v="stopped">Stopped</button><button data-v="all">All</button></div>
+          <input id="svc-search" class="search sm" placeholder="Filter services…" spellcheck="false" />
+          <span id="svc-count" class="dim small"></span><span class="grow"></span><button id="svc-refresh" class="btn sm">⟳ Refresh</button>
+        </div>
+        <div class="table box"><div class="thead sv"><span>Service</span><span>Name</span><span>State</span><span>Start type</span><span class="r">PID</span><span></span></div><div class="tbody" id="svc-body"></div></div>
+      </section>
+
+      <!-- NETWORK -->
+      <section id="v-net" class="view hidden">
+        <div class="ptool">
+          <div class="seg" id="net-filter"><button data-v="listen" class="on">Listening ports</button><button data-v="est">Connected</button><button data-v="all">All</button></div>
+          <input id="net-search" class="search sm" placeholder="Filter by process, port or address…" spellcheck="false" />
+          <span id="net-count" class="dim small"></span><span class="grow"></span><button id="net-refresh" class="btn sm">⟳ Refresh</button>
+        </div>
+        <div class="table box"><div class="thead nt"><span>Process</span><span class="r">PID</span><span>Proto</span><span>Local</span><span>Remote</span><span>State</span></div><div class="tbody" id="net-body"></div></div>
+      </section>
+
+      <!-- ALERTS -->
+      <section id="v-alerts" class="view hidden">
+        <div class="alerts">
+          <div class="box rules">
+            <div class="sec-head"><span class="tag">WATCH RULES</span><span class="sec-title">Get told when something misbehaves</span><button id="rule-add" class="btn primary sm">＋ Add rule</button></div>
+            <div id="rules"></div>
+            <div class="dim small note">Alerts show inside NEONTASKS (silent). System notifications can be turned on in Settings. Each rule fires at most once every 5 minutes per process.</div>
+          </div>
+          <div class="box log">
+            <div class="sec-head"><span class="tag">ALERT LOG</span><span class="sec-title"></span><button id="log-clear" class="btn sm">Clear</button></div>
+            <div id="alog"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="menu" class="menu hidden"></div>
+    <div id="modal" class="modal hidden">
+      <div class="modal-box panel brackets">
+        <div class="sec-head"><span class="tag" id="modal-tag">CONFIRM</span><span id="modal-title" class="sec-title"></span></div>
+        <div id="modal-body"></div>
+        <div class="row end"><button id="modal-cancel" class="btn sm">Cancel</button><button id="modal-ok" class="btn magenta sm">OK</button></div>
+      </div>
+    </div>
+    <div id="settings" class="modal hidden">
+      <div class="modal-box wide panel brackets">
+        <div class="sec-head"><span class="tag">SETTINGS</span><span class="sec-title">NEONTASKS</span><button id="settings-close" class="x">✕</button></div>
+        <div class="set-grid">
+          <div class="set"><label>Update speed</label><div class="seg" id="set-speed"><button data-v="500">0.5 s</button><button data-v="1000">1 s</button><button data-v="2000">2 s</button><button data-v="5000">5 s</button></div></div>
+          <div class="set"><label>Ask before ending a process</label><div class="seg" id="set-confirm"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+          <div class="set"><label>System notifications for alerts</label><div class="seg" id="set-notify"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+          <div class="set"><label>Start at login</label><div class="seg" id="set-auto"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+          <div class="set"><label>When started at login</label><div class="seg" id="set-hidden"><button data-v="1">Stay in tray</button><button data-v="0">Open window</button></div></div>
+          <div class="set"><label>Shortcut</label><div class="kbd-row"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> shows NEONTASKS</div></div>
+        </div>
+        <div class="dim small">Settings: <span id="data-dir" class="mono"></span> · Version <span id="ver"></span></div>
+        <div class="row end"><button id="quit" class="btn magenta sm">Quit NEONTASKS</button></div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </div>
+</body>
+</html>
