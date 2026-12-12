@@ -647,7 +647,7 @@ $("admin-btn").onclick = () => call("relaunch_admin");
 
 // ───────────── window + keys ─────────────
 $("w-min").onclick = () => win.minimize();
-$("w-max").onclick = () => win.toggleMaximize();
+$("w-max").onclick = () => window.__TAURI__.core.invoke("toggle_max");
 $("w-close").onclick = () => invoke("hide_window");
 window.addEventListener("keydown", (e) => {
   const ctrl = e.ctrlKey || e.metaKey;

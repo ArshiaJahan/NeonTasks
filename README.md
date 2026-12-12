@@ -66,6 +66,17 @@ Part of <b>NeonTools</b>. Windows and macOS (Apple Silicon).</p>
 
 Shortcuts: <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>6</kbd> switch tabs, arrow keys move through the list, <kbd>Enter</kbd> opens details, <kbd>Esc</kbd> closes them.
 
+## Works with the other Neon apps
+
+The NeonTools apps can see each other's windows and arrange themselves so they never overlap. Nothing needs setting up.
+
+- **NEONREMEMBER** and **NEONCAP** sit in the **bottom-right corner, right above the taskbar**, stacked on top of each other. Whichever you opened first sits at the bottom. Close one and the others slide down. If the screen is too short for both, the newer one gets a little shorter, or moves into a second column.
+- **NEONCLIPBOARD** docks to its edge right beside that corner stack.
+- **Big windows** (NEONTASKS, NEONWORKSPACE, NEONDISK) keep out of the space those panels use. The maximize button fills only the free area, and a window that had to shrink grows back when a panel closes. Drop one next to another Neon window and it snaps alongside.
+- If you have Windows' **Text size** setting enlarged, the narrow panels zoom their contents to fit instead of cutting text off.
+
+<p align="center"><img src="docs/img/neon-docking.png" alt="Neon apps docked together: corner stack, clipboard beside it, big window making room" width="980" /></p>
+
 ## Data and privacy
 
 Everything stays on your machine. NEONTASKS only reads process information locally. Settings and alert rules are stored in `settings.json` in your app-data folder (`%APPDATA%\NeonTasks` on Windows, `~/Library/Application Support/NeonTasks` on macOS). The only thing that contacts the internet is **Search online**, which opens your browser with the process name.

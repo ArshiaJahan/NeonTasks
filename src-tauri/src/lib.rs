@@ -1,4 +1,5 @@
 //! NEONTASKS — a neon task manager that also tells you where every process came from.
+mod neondock;
 mod model;
 mod monitor;
 pub mod origin;
@@ -263,6 +264,7 @@ fn hide_window(app: AppHandle) {
 
 #[tauri::command(async)]
 fn quit(app: AppHandle) {
+    neondock::shutdown();
     app.exit(0);
 }
 
@@ -313,6 +315,15 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Maximize button: fills the screen minus any docked Neon panels (NeonDock).
+#[tauri::command(async)]
+fn toggle_max(app: tauri::AppHandle) {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("main") {
+        neondock::toggle_max(&w);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     shared().lock().settings = load_settings();
@@ -323,6 +334,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            neondock::start(app.handle(), "neontasks", "main", neondock::Kind::Window, None, None);
             let h = app.handle().clone();
             let _ = build_tray(&h);
             let sc = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyT);
@@ -365,6 +377,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            toggle_max,
             boot,
             detail,
             end_process,
