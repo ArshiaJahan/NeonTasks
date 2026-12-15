@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "NEONCAP $TAG" --generate-notes --verify-tag
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "NEONTASKS $TAG" --generate-notes --verify-tag
 
   windows:
     needs: prepare
@@ -80,7 +80,7 @@ jobs:
         if: env.TAG == ''
         uses: actions/upload-artifact@v4
         with:
-          name: neoncap-windows
+          name: neontasks-windows
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
 
   macos:
@@ -142,7 +142,7 @@ jobs:
         run: |
           APP=$(ls -d src-tauri/target/release/bundle/macos/*.app | head -1)
           codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "Identifier|Authority|Signature|TeamIdentifier" || true
-          plutil -p "$APP/Contents/Info.plist" | grep -E "NSMicrophoneUsageDescription|CFBundleShortVersionString"
+          plutil -p "$APP/Contents/Info.plist" | grep -E "CFBundleShortVersionString"
           BIN=$(ls "$APP/Contents/MacOS/" | head -1)
           echo "binary: $BIN ($(lipo -archs "$APP/Contents/MacOS/$BIN"))"
 
@@ -156,5 +156,5 @@ jobs:
         if: env.TAG == ''
         uses: actions/upload-artifact@v4
         with:
-          name: neoncap-macos
+          name: neontasks-macos
           path: src-tauri/target/release/bundle/dmg/*.dmg
